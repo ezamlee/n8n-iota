@@ -23,6 +23,7 @@
   "n8n": {
     "n8nNodesApiVersion": 1,
     "credentials": [
+      "dist/credentials/ElasticVectorCredentialsApi.credentials.js",
       "dist/credentials/AnthropicApi.credentials.js",
       "dist/credentials/AzureOpenAiApi.credentials.js",
       "dist/credentials/AzureEntraCognitiveServicesOAuth2Api.credentials.js",
@@ -46,6 +47,7 @@
       "dist/credentials/ZepApi.credentials.js"
     ],
     "nodes": [
+      "dist/nodes/vector_store/VectorStoreElasticsearch/ElasticVectorStore.node.js",
       "dist/nodes/vendors/OpenAi/OpenAi.node.js",
       "dist/nodes/agents/Agent/Agent.node.js",
       "dist/nodes/agents/OpenAiAssistant/OpenAiAssistant.node.js",
@@ -154,6 +156,7 @@
   "dependencies": {
     "@aws-sdk/client-sso-oidc": "3.808.0",
     "@azure/identity": "4.3.0",
+    "@elastic/elasticsearch": "^8.18.2",
     "@getzep/zep-cloud": "1.0.12",
     "@getzep/zep-js": "0.9.0",
     "@google-ai/generativelanguage": "2.6.0",
@@ -192,18 +195,19 @@
     "cheerio": "1.0.0",
     "cohere-ai": "7.14.0",
     "d3-dsv": "2.0.0",
+    "elasticsearch": "link:@langchain/community/vectorstores/elasticsearch",
     "epub2": "3.0.2",
     "form-data": "catalog:",
     "generate-schema": "2.6.0",
     "html-to-text": "9.0.5",
     "https-proxy-agent": "catalog:",
-    "jsdom": "23.0.1",
     "js-tiktoken": "^1.0.12",
+    "jsdom": "23.0.1",
     "langchain": "0.3.28",
     "lodash": "catalog:",
     "mammoth": "1.7.2",
     "mime-types": "2.1.35",
-    "mongodb": "6.11.0",
+    "mongodb": "5.9.2",
     "n8n-nodes-base": "workspace:*",
     "n8n-workflow": "workspace:*",
     "openai": "4.103.0",
