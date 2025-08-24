@@ -1,4 +1,12 @@
+import { Client } from '@elastic/elasticsearch';
 import {
+	ElasticVectorSearch,
+	type ElasticClientArgs,
+} from '@langchain/community/vectorstores/elasticsearch';
+import type { Document } from '@langchain/core/documents';
+import type { Embeddings } from '@langchain/core/embeddings';
+import { NodeOperationError } from 'n8n-workflow';
+import type {
 	IExecuteFunctions,
 	ILoadOptionsFunctions,
 	INodeExecutionData,
@@ -9,17 +17,11 @@ import {
 	NodeConnectionType,
 	SupplyData,
 } from 'n8n-workflow';
-import {
-	ElasticVectorSearch,
-	type ElasticClientArgs,
-} from '@langchain/community/vectorstores/elasticsearch';
-import { Client } from '@elastic/elasticsearch';
-import type { Embeddings } from '@langchain/core/embeddings';
-import { Document } from '@langchain/core/documents';
-import { NodeOperationError } from 'n8n-workflow';
+
 import { logWrapper } from '@utils/logWrapper';
-import { N8nJsonLoader } from '@utils/N8nJsonLoader';
-import { N8nBinaryLoader } from '@utils/N8nBinaryLoader';
+import type { N8nBinaryLoader } from '@utils/N8nBinaryLoader';
+import type { N8nJsonLoader } from '@utils/N8nJsonLoader';
+
 import { processDocument } from '../shared/processDocuments';
 
 type ElasticSimilarity = 'l2_norm' | 'dot_product' | 'cosine';
@@ -213,14 +215,14 @@ const ElasticCollectionFields: INodeProperties = {
 	required: true,
 };
 
-let sharedFileds: INodeProperties[] = [ElasticCollectionRLC, ElasticCollectionFields];
+const sharedFileds: INodeProperties[] = [ElasticCollectionRLC, ElasticCollectionFields];
 
 type NodeOperationMode = 'insert' | 'load' | 'retrieve' | 'update' | 'retrieve-as-tool';
 
-export class ElasticVectorStore implements INodeType {
+export class VectorStoreElasticsearch implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Elastic Vector Store',
-		name: 'elasticVectorStore',
+		name: 'vectorStoreElasticsearch',
 		group: ['transform'],
 		icon: 'file:ElasticVectorStore.svg',
 		version: [1, 1.1, 1.2, 1.3],
@@ -363,7 +365,7 @@ export class ElasticVectorStore implements INodeType {
 			| N8nJsonLoader
 			| N8nBinaryLoader;
 
-		const items = this.getInputData() as INodeExecutionData[];
+		const items = this.getInputData();
 		const credentials = await this.getCredentials('elasticVectorCredentialsApi');
 		const indexName: any = this.getNodeParameter('elasticCollection', 0) as string;
 		const indexNameValue = indexName.value;
@@ -384,7 +386,7 @@ export class ElasticVectorStore implements INodeType {
 			indexName: indexNameValue,
 		};
 
-		let vectorStore: ElasticVectorSearch = await new ElasticVectorSearch(embeddings, clientArgs);
+		const vectorStore: ElasticVectorSearch = new ElasticVectorSearch(embeddings, clientArgs);
 
 		if (this.getNodeParameter('mode', 0) === 'insert') {
 			const resultData: INodeExecutionData[] = [];
@@ -439,7 +441,7 @@ export class ElasticVectorStore implements INodeType {
 			},
 		};
 
-		const vectorStore = await new ElasticVectorSearch(embeddings, clientArgs);
+		const vectorStore = new ElasticVectorSearch(embeddings, clientArgs);
 
 		// Wrap the asRetriever method to log all its input parameters without changing its return type
 		if (typeof vectorStore.asRetriever === 'function') {
